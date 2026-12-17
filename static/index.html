@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#faf9f6" />
+    <title>Каталог · Словница</title>
+    <link href="/app.css" rel="stylesheet" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap top-inner">
+        <a href="#catalog" class="brand" aria-label="Словница, каталог">
+          <svg width="41" height="39" viewBox="0 0 44 40" fill="none" aria-hidden="true">
+            <path
+              d="M2 9v25c7-2 13-1 20 3 7-4 13-5 20-3V9"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M6 3q8 0 14.5 5v24Q14 28 6 29zm32 0q-8 0-14.5 5v24Q30 28 38 29z"
+              fill="currentColor"
+            />
+            <path d="M29 4.5 35 2v17l-3-2-3 4z" fill="#d7a453" /></svg
+          >Словница
+        </a>
+        <nav aria-label="Разделы">
+          <a href="#catalog"><span data-icon="books"></span>Каталог</a>
+          <a href="#missing"
+            ><span data-icon="find"></span>Не найдено <span id="gapBadge" class="badge" hidden></span
+          ></a>
+          <a href="#uploads"
+            ><span data-icon="tray"></span>Загрузки <span id="loadBadge" class="badge" hidden></span
+          ></a>
+        </nav>
+        <button type="button" class="primary" id="add">
+          <span data-icon="plus"></span>Добавить<span class="large-only">&nbsp;текст</span>
+        </button>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="pageHead">
+        <div class="heading">
+          <h1 id="heading">Каталог текстов</h1>
+          <span class="total" id="total" aria-live="polite"></span>
+        </div>
+        <div class="align">
+          <button class="quiet" id="reset" hidden>Сбросить фильтры</button>
+          <button class="iconBtn" id="refresh" aria-label="Обновить" title="Обновить">
+            <span data-icon="refresh"></span>
+          </button>
+        </div>
+      </section>
+      <div id="filters">
+        <label class="search"
+          ><span data-icon="search"></span
+          ><input
+            id="query"
+            type="search"
+            maxlength="300"
+            placeholder="Название, автор или фрагмент текста"
+            aria-label="Поиск"
+        /></label>
+        <button class="secondary" id="mobileToggle" aria-expanded="false">
+          <span data-icon="filters"></span>Фильтры
+        </button>
+        <div id="options"></div>
+      </div>
+      <div id="notice" role="status" hidden></div>
+      <section class="surface" id="area" aria-label="Результаты">
+        <div id="rows"><div class="empty">Загружаем каталог…</div></div>
+        <div class="pager" id="pager" hidden></div>
+      </section>
+    </main>
+
+    <dialog id="addDialog" aria-labelledby="addTitle">
+      <div class="dhead">
+        <h2 id="addTitle">Добавить текст</h2>
+        <button type="button" class="iconBtn" data-close aria-label="Закрыть">
+          <span data-icon="x"></span>
+        </button>
+      </div>
+      <form id="uploadForm">
+        <div class="dbody">
+          <div id="target" hidden></div>
+          <div class="switch" id="tabs">
+            <button type="button" data-mode="files">Файлы</button>
+            <button type="button" data-mode="paste">Вставить текст</button>
+            <button type="button" data-mode="pick" hidden>Из каталога</button>
+          </div>
+          <div id="filesPane">
+            <input type="file" multiple id="files" hidden />
+            <input type="file" multiple id="folder" webkitdirectory hidden />
+            <div id="drop">
+              <span data-icon="upload"></span>
+              <strong>Перетащите файлы сюда</strong>
+              <div class="align">
+                <button type="button" class="asLink" id="choose">Выбрать файлы</button
+                ><span class="muted">или</span
+                ><button type="button" class="asLink" id="chooseFolder">выбрать папку</button>
+              </div>
+              <small>TXT, FB2, EPUB, HTML, субтитры, ZIP, RAR, 7z и другие</small>
+            </div>
+            <div id="chosen" hidden></div>
+          </div>
+          <div id="pastePane" hidden>
+            <label
+              >Текст<textarea
+                id="body"
+                rows="6"
+                placeholder="Вставьте текст произведения, письма или расшифровку"
+              ></textarea>
+            </label>
+          </div>
+          <div id="pickPane" hidden>
+            <label class="search"
+              ><span data-icon="search"></span
+              ><input type="search" id="pickQuery" placeholder="Найти готовый текст" maxlength="300"
+            /></label>
+            <div id="pickResults"></div>
+          </div>
+          <div id="metadata">
+            <div class="fields">
+              <label class="wide" id="titleField"
+                >Название<input id="name" maxlength="300" placeholder="По имени файла"
+              /></label>
+              <label>Автор<input id="author" maxlength="180" placeholder="Необязательно" /></label>
+              <label
+                >Год<input id="year" inputmode="numeric" maxlength="4" placeholder="Необязательно"
+              /></label>
+              <label>Вид текста<select id="kind"></select></label>
+              <label id="charsetField"
+                >Кодировка<select id="charset">
+                  <option value="">UTF-8 / UTF-16</option>
+                  <option value="windows-1251">Windows-1251</option>
+                  <option value="koi8-r">КОИ8-Р</option>
+                </select></label
+              >
+            </div>
+            <small id="hint">Повторные тексты сохранятся как дополнительные источники.</small>
+          </div>
+          <div class="error" role="alert" id="error" hidden></div>
+          <div id="uploadProgress" hidden>
+            <span id="progressLabel"></span><progress id="progress" max="100"></progress>
+          </div>
+        </div>
+        <div class="dfoot">
+          <button class="secondary" type="button" data-close>Отмена</button
+          ><button id="send" type="submit" class="primary">Загрузить</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="reader" aria-labelledby="readTitle">
+      <div class="dhead">
+        <strong id="readMode">Просмотр текста</strong
+        ><button data-close class="iconBtn" aria-label="Закрыть"><span data-icon="x"></span></button>
+      </div>
+      <div id="content" class="dbody"></div>
+      <div class="dfoot" id="readFoot"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>
