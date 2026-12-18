@@ -27,7 +27,7 @@ class ModelError(RuntimeError):
 class Ollama:
     def __init__(self):
         self.base = os.getenv(
-            "SLOVNICA_OLLAMA_URL", "http://192.168.88.52:11434"
+            "SLOVNICA_OLLAMA_URL", "http://127.0.0.1:11434"
         ).rstrip("/")
         self.name = os.getenv("SLOVNICA_MODEL", "gemma4:26b-mlx")
         self.timeout = int(os.getenv("SLOVNICA_MODEL_TIMEOUT", "90"))
