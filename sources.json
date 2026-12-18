@@ -1,0 +1,125 @@
+{
+  "wikisource": {
+    "adapter": "wikisource",
+    "hosts": [
+      "ru.wikisource.org"
+    ],
+    "kind": "literature",
+    "license": "Проверить сведения о правах и конкретной редакции на странице произведения",
+    "interval": 2,
+    "enabled": false
+  },
+  "pilot": {
+    "adapter": "list",
+    "hosts": [
+      "ru.wikisource.org"
+    ],
+    "kind": "poetry",
+    "enabled": true,
+    "items": [
+      {
+        "title": "Узник (Пушкин)",
+        "url": "https://ru.wikisource.org/wiki/Узник_(Пушкин)",
+        "format": "wiki",
+        "meta": {
+          "author": "А. С. Пушкин",
+          "year": 1822
+        }
+      }
+    ]
+  },
+  "wikibooks": {
+    "adapter": "mediawiki",
+    "hosts": [
+      "ru.wikibooks.org"
+    ],
+    "kind": "textbook",
+    "license": "Уточнить авторство, лицензию и редакцию на странице источника",
+    "interval": 3,
+    "enabled": false
+  },
+  "wikiversity": {
+    "adapter": "mediawiki",
+    "hosts": [
+      "ru.wikiversity.org"
+    ],
+    "kind": "educational",
+    "license": "Уточнить авторство, лицензию и редакцию на странице источника",
+    "interval": 3,
+    "enabled": false
+  },
+  "wikinews": {
+    "adapter": "mediawiki",
+    "hosts": [
+      "ru.wikinews.org"
+    ],
+    "kind": "news",
+    "license": "Уточнить авторство, лицензию и редакцию на странице источника",
+    "interval": 3,
+    "enabled": false
+  },
+  "wikivoyage": {
+    "adapter": "mediawiki",
+    "hosts": [
+      "ru.wikivoyage.org"
+    ],
+    "kind": "travel",
+    "license": "Уточнить авторство, лицензию и редакцию на странице источника",
+    "interval": 3,
+    "enabled": false
+  },
+  "wikipedia": {
+    "adapter": "mediawiki",
+    "hosts": [
+      "ru.wikipedia.org"
+    ],
+    "kind": "encyclopedia",
+    "license": "Уточнить авторство, лицензию и редакцию на странице источника",
+    "interval": 3,
+    "enabled": false
+  },
+  "wikiquote": {
+    "adapter": "mediawiki",
+    "hosts": [
+      "ru.wikiquote.org"
+    ],
+    "kind": "quotations",
+    "license": "Уточнить авторство, лицензию и редакцию на странице источника",
+    "interval": 3,
+    "enabled": false
+  },
+  "archive": {
+    "adapter": "internet_archive",
+    "hosts": [
+      "archive.org",
+      "*.archive.org"
+    ],
+    "kind": "book",
+    "interval": 2,
+    "enabled": false,
+    "autonomous": true,
+    "filter": "mediatype:texts AND language:rus",
+    "description": "Книги, журналы и другие русскоязычные издания Internet Archive. Текст и EPUB."
+  },
+  "wayback": {
+    "adapter": "wayback",
+    "hosts": [
+      "web.archive.org",
+      "archive.org"
+    ],
+    "kind": "web",
+    "enabled": false,
+    "autonomous": false,
+    "pages": [],
+    "description": "Сохранённые версии страниц из списка pages."
+  },
+  "torrents": {
+    "adapter": "torrent",
+    "hosts": [],
+    "kind": "book",
+    "enabled": false,
+    "autonomous": false,
+    "items": [],
+    "description": "Тексты и архивы из разрешённых раздач."
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "archive-p2p": {
+    "adapter": "internet_archive",
+    "transport": "torrent",
+    "hosts": ["archive.org", "*.archive.org"],
+    "kind": "book",
+    "filter": "mediatype:texts AND language:rus",
+    "description": "Книжные раздачи Internet Archive. Включайте при наличии разрешения на обмен.",
+    "autonomous": false,
+    "enabled": false
+  },
+  "torrents": {
+    "adapter": "torrent",
+    "hosts": ["books.example.org"],
+    "rss": "https://books.example.org/releases.rss",
+    "items": [
+      {"title":"Библиотека автора", "url":"https://books.example.org/books.torrent"},
+      {"title":"Сборник писем", "url":"magnet:?xt=urn:btih:REPLACE_WITH_INFOHASH"}
+    ],
+    "kind": "book",
+    "description": "Авторские раздачи в RSS и собственный список",
+    "autonomous": false,
+    "enabled": false
+  },
+  "wayback": {
+    "adapter": "wayback",
+    "hosts": ["web.archive.org","archive.org"],
+    "kind": "web",
+    "pages": [
+      {"url":"https://ru.wikisource.org/wiki/Заглавная_страница","title":"Викитека в 2021 году","timestamp":"20210101"}
+    ],
+    "autonomous": false,
+    "enabled": false
+  },
+  "bundles": {
+    "adapter": "list",
+    "hosts": ["books.example.org"],
+    "kind": "book",
+    "items": [
+      {"title":"Сборник","url":"https://books.example.org/fiction.fb2.zip"},
+      {"title":"Русские тексты","url":"https://books.example.org/collection.7z","charset":"windows-1251"}
+    ],
+    "autonomous": false,
+    "enabled": false
+  }
+}

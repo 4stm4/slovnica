@@ -17,14 +17,17 @@ from pathlib import Path
 from .formats import digest, normalized, text_id
 from .queue import install
 
+
 def now():
     return datetime.now(timezone.utc).isoformat(timespec="microseconds")
+
 
 def jsonline(obj):
     return (
         json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
         + "\n"
     )
+
 
 def anchors(text):
     # Sparse, reproducible winnowing over word shingles. A hit is only a review signal.
@@ -43,13 +46,14 @@ def anchors(text):
             result.add(queue[0][1])
     return result
 
+
 DDL = """
 create table if not exists texts(
   id text primary key, title text not null, kind text not null,
   bytes integer not null, sha text not null, created text not null, state text not null,
   num_keys integer not null, related text, overlap real, decision text
 );
-create table if notexists origins(
+create table if not exists origins(
   id integer primary key, doc text not null references texts(id), source text not null,
   url text not null, title text not null, kind text not null, format text not null,
   sha_raw text not null, license text not null, meta text not null, first_seen text not null,
@@ -58,7 +62,7 @@ create table if notexists origins(
 create index if not exists origins_doc on origins(doc);
 create index if not exists origins_url on origins(source,url);
 create virtual table if not exists fulltext using fts5(doc unindexed, body, tokenize='unicode61 remove_diacritics 0');
-create virtual table if notexists metafts using fts5(doc unindexed, attributes);
+create virtual table if not exists metafts using fts5(doc unindexed, attributes);
 create table if not exists fingerprints(k blob not null,doc text not null,primary key(k,doc)) without rowid;
 create table if not exists progress(source text primary key, marker text not null, updated text not null);
 create table if not exists tasks(
@@ -76,12 +80,12 @@ create table if not exists auto_rounds(
  id integer primary key, started real not null, ended real, status text not null, report text not null);
 create index if not exists auto_started on auto_rounds(started);
 create table if not exists auto_queries(
- source text not null, term text not null, query text not луч, used real not null,
+ source text not null, term text not null, query text not null, used real not null,
  round_id integer not null references auto_rounds(id), primary key(source,term));
 create index if not exists auto_used on auto_queries(used);
 create table if not exists auto_picks(
  round_id integer not null references auto_rounds(id), task integer not null references tasks(id),
- generation integer not NULL, doc text, fresh integer, primary key(task,generation));
+ generation integer not null, doc text, fresh integer, primary key(task,generation));
 create index if not exists auto_picks_round on auto_picks(round_id);
 create table if not exists bundles(
  job text primary key, task integer not null references tasks(id), generation integer not null,
@@ -104,6 +108,7 @@ create index if not exists uploads_waiting on uploads(finished,id);
 create index if not exists uploads_task on uploads(task);
 create table if not exists reviews(doc text, verdict text, note text, created text);
 """
+
 
 class Store:
     def __init__(self, home, objects=None):
@@ -293,15 +298,16 @@ class Store:
                     "update origins set last_seen=? where doc=? and source=? and url=? and title=? and kind=? and format=? and sha_raw=? and license=? and meta=?",
                     (stamp, *args),
                 )
-            return dict(
-                id=doc,
-                title=title,
-                new_document=old is None,
-                new_origin=bool(added),
-                state=state,
-                compare_with=related,
-                overlap=round(score, 3),
-            )
+        return dict(
+            id=doc,
+            title=title,
+            new_document=old is None,
+            new_origin=bool(added),
+            state=state,
+            compare_with=related,
+            overlap=round(score, 3),
+        )
+
     def get(self, doc, start=0, limit=4000, *, origin_limit=-1):
         if not 0 <= start or not 0 <= limit <= 20000:
             raise ValueError("Проверьте границы текста")
@@ -323,6 +329,7 @@ class Store:
                     next_offset=start + limit if len(text) > start + limit else None,
                 )
             return out
+
     @staticmethod
     def origins(c, doc, limit=-1):
         result = []
@@ -333,12 +340,14 @@ class Store:
             x["meta"] = json.loads(x["meta"])
             result.append(x)
         return result
+
     def missed(self, source, title):
         with self.connect(True) as c:
             c.execute(
                 "insert or ignore into misses(source,title,created) values(?,?,?)",
                 (source, title.strip(), now()),
             )
+
     def search(
         self,
         query="",
@@ -417,6 +426,7 @@ class Store:
             for row in rows:
                 row["origin"] = json.loads(row.pop("picked"))
             return {"items": rows, "total": total}
+
     def review(self, doc, verdict, note):
         if verdict not in ("ready", "duplicate", "excluded") or not note.strip():
             raise ValueError("Нужно решение и пояснение")
@@ -438,6 +448,7 @@ class Store:
                 "insert into reviews values(?,?,?,?)", (doc, verdict, note, now())
             )
         return self.get(doc, limit=0)
+
     def stats(self):
         with self.connect() as c:
             return dict(
@@ -468,17 +479,20 @@ class Store:
                 ],
                 progress=[dict(r) for r in c.execute("select * from progress")],
             )
-    def audit(self, limit=100):
+
+    def audit(self):
         errors = []
         with self.connect() as c:
-            for r in c.execute(f"select * from texts limit {limit}"):
+            for r in c.execute("select * from texts"):
                 try:
                     self.verify(r)
                 except Exception as exc:
                     errors.append(dict(id=r["id"], error=str(exc)))
+            integrity = c.execute("pragma integrity_check").fetchone()[0]
         return dict(
             integrity=integrity, errors=errors, ok=not errors and integrity == "ok"
         )
+
     def export(self, to):
         # Never alter a previously issued snapshot. Deduplication keys stay stable.
         dest = Path(to).resolve()
@@ -510,13 +524,13 @@ class Store:
                                 title=row["title"],
                                 kind=row["kind"],
                                 origins=self.origins(c, key),
-                                           )
                             )
                         )
                     )
                     count += 1
             with (tmp / "sources.jsonl").open("rb") as f:
                 from hashlib import file_digest
+
                 checksum = file_digest(f, "sha256").hexdigest()
             manifest = dict(
                 format="slovnica.texts.v1",

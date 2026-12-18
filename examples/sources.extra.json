@@ -1,0 +1,24 @@
+{
+  "series": {
+    "adapter": "manifest",
+    "enabled": false,
+    "kind": "subtitles",
+    "hosts": ["texts.example.org"],
+    "url": "https://texts.example.org/catalog.jsonl",
+    "rescan_seconds": 86400
+  },
+  "radio": {
+    "adapter": "podcast",
+    "enabled": false,
+    "hosts": ["feeds.example.org", "texts.example.org"],
+    "url": "https://feeds.example.org/podcast.xml",
+    "rescan_seconds": 43200
+  },
+  "book-collection": {
+    "adapter": "opds",
+    "enabled": false,
+    "hosts": ["books.example.org"],
+    "url": "https://books.example.org/opds/latest",
+    "rescan_seconds": 86400
+  }
+}

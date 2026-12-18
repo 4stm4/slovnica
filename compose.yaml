@@ -1,0 +1,60 @@
+services:
+  collector:
+    build: .
+    image: slovnica-collector:0.6.0
+    restart: unless-stopped
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    environment:
+      SLOVNICA_AUTO_INTERVAL: "${SLOVNICA_AUTO_INTERVAL:-1800}"
+      SLOVNICA_AUTO_LIMIT: "${SLOVNICA_AUTO_LIMIT:-3}"
+      SLOVNICA_AUTO_DAILY: "${SLOVNICA_AUTO_DAILY:-60}"
+      SLOVNICA_AUTO_ROUNDS: "${SLOVNICA_AUTO_ROUNDS:-48}"
+      SLOVNICA_AUTO_COOLDOWN: "${SLOVNICA_AUTO_COOLDOWN:-72}"
+      SLOVNICA_AUTO_AUTHOR: "${SLOVNICA_AUTO_AUTHOR:-}"
+      SLOVNICA_AUTO_GOAL: "${SLOVNICA_AUTO_GOAL:-}"
+      SLOVNICA_OLLAMA_URL: "${SLOVNICA_OLLAMA_URL:-http://192.168.88.52:11434}"
+      SLOVNICA_MODEL: "${SLOVNICA_MODEL:-gemma4:26b-mlx}"
+      SLOVNICA_MODEL_TIMEOUT: "${SLOVNICA_MODEL_TIMEOUT:-90}"
+      SLOVNICA_UA: "${SLOVNICA_UA:-SlovnicaCollector/0.6 (personal text catalog)}"
+      SLOVNICA_ARCHIVE_MIB: "${SLOVNICA_ARCHIVE_MIB:-4096}"
+      SLOVNICA_EXPANDED_MIB: "${SLOVNICA_EXPANDED_MIB:-16384}"
+      SLOVNICA_MEMBERS: "${SLOVNICA_MEMBERS:-150000}"
+      SLOVNICA_DEPTH: "${SLOVNICA_DEPTH:-5}"
+      SLOVNICA_TEXT_MIB: "${SLOVNICA_TEXT_MIB:-16}"
+      SLOVNICA_TORRENT_SECONDS: "${SLOVNICA_TORRENT_SECONDS:-3600}"
+      SLOVNICA_JOB_SECONDS: "${SLOVNICA_JOB_SECONDS:-21600}"
+      SLOVNICA_SPOOL: "${SLOVNICA_SPOOL:-/data/spool}"
+      SLOVNICA_RESERVE_MIB: "${SLOVNICA_RESERVE_MIB:-4096}"
+    volumes:
+      - type: bind
+        source: ${INDEX_DIR:-./data}
+        target: /data
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${TEXT_DIR:-./objects}
+        target: /objects
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${EXPORT_DIR:-./export}
+        target: /export
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${SOURCE_REGISTRY:-./sources.json}
+        target: /app/sources.json
+        read_only: true
+        bind:
+          create_host_path: false
+    command: ["${SLOVNICA_MODE:-auto}"]
+  web:
+    extends:
+      service: collector
+    environment:
+      SLOVNICA_WEB_CONTAINER: "1"
+      SLOVNICA_WEB_ORIGIN: "${SLOVNICA_WEB_ORIGIN:-}"
+      SLOVNICA_WEB_PASSWORD: "${SLOVNICA_WEB_PASSWORD:-}"
+    ports:
+      - "127.0.0.1:${SLOVNICA_WEB_PORT:-8770}:8770"
+    command: ["web"]

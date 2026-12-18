@@ -1,0 +1,8 @@
+*
+!requirements.lock
+!slovnica
+!slovnica/*.py
+!sources.json
+**/__pycache__
+!slovnica/static/
+!slovnica/static/*
